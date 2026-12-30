@@ -1,0 +1,12 @@
+[project]
+name = "fastapi-service-core"
+version = "0.1.0"
+description = "Shared FastAPI app factory and JSON logging for this repository"
+requires-python = ">=3.15"
+dependencies = [
+    "fastapi>=0.170.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"

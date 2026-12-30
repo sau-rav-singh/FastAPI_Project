@@ -1,0 +1,30 @@
+[project]
+name = "amazon"
+version = "0.1.0"
+description = "Amazon-style e-commerce store with JWT auth, MongoDB, and Stripe Checkout"
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = [
+    "fastapi-service-core",
+    "fastapi-swagger-ui-theme>=0.1.0",
+    "fastapi[standard]>=0.170.2",
+    "httpx>=0.28.1",
+    "motor>=3.7.1",
+    "PyJWT>=2.10.1",
+    "pymongo>=4.9,<5",
+    "python-dotenv>=1.2.1",
+]
+
+[dependency-groups]
+dev = ["mongomock-motor>=0.0.36", "pytest>=9.2.0"]
+
+[project.scripts]
+amazon = "amazon.server:main"
+amazon-admin = "amazon.admin:main"
+
+[tool.uv.sources]
+fastapi-service-core = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"

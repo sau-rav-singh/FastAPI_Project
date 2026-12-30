@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f4">
+  <meta name="description" content="A calm, colorful home for all the little things worth remembering.">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("quick-notes-theme-v2") === "light" ? "light" : "dark"; document.querySelector('meta[name="theme-color"]').content = document.documentElement.dataset.theme === "dark" ? "#19181e" : "#f8f7f4";</script>
+  <title>Quick Notes · A little space for your thoughts</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-art" aria-hidden="true">
+      <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+      <div class="art-note art-note-yellow"><span>little things</span><strong>make a lovely<br>life ✳</strong></div>
+      <div class="art-note art-note-lilac"><span>remember</span><strong>to slow down<br>& enjoy today</strong></div>
+      <div class="art-note art-note-blue"><span>idea no. 01</span><strong>your next<br>great idea ↗</strong></div>
+      <div class="art-caption">A softer place for your thoughts.</div>
+    </div>
+    <div class="auth-side">
+      <div class="auth-header">
+        <a class="brand auth-brand" href="/" aria-label="Quick Notes home"><span class="brand-icon">q</span> quicknotes<span class="brand-dot">.</span></a>
+        <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">☾</button>
+      </div>
+      <div class="auth-content">
+        <p class="eyebrow">YOUR MIND, A LITTLE LIGHTER</p>
+        <h1>Make space<br>for <em>every thought.</em></h1>
+        <p class="auth-copy">A colorful little corner for the ideas, reminders, and lovely things you don't want to forget.</p>
+        <form id="auth-form" class="auth-form">
+          <label for="username">Your username</label>
+          <input id="username" name="username" autocomplete="username" minlength="3" maxlength="32" placeholder="e.g. alex.morgan" required>
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="At least 8 characters" required>
+          <p id="auth-error" class="form-error" role="alert"></p>
+          <button id="auth-submit" class="button button-primary auth-submit" type="submit">Create your space <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-switch"><span id="auth-switch-copy">Already have a space?</span> <button id="auth-switch" type="button">Sign in</button></p>
+        <p class="auth-footnote"><span class="lock-mark" aria-hidden="true">⌑</span> Your notes are private to your account and follow you across devices.</p>
+      </div>
+      <p class="auth-copyright">A little space for your thoughts. Anywhere.</p>
+    </div>
+  </section>
+
+  <div id="app-shell" class="app-shell" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Quick Notes home"><span class="brand-icon">q</span> quicknotes<span class="brand-dot">.</span></a>
+      <button id="new-note-side" class="button button-create"><span class="plus">+</span> New note <kbd>N</kbd></button>
+      <div class="nav-label">YOUR SPACE</div>
+      <nav class="side-nav" aria-label="Notes views">
+        <button class="nav-item active" type="button" data-view="notes"><span class="nav-icon">▤</span><span>All notes</span><span id="all-count" class="nav-count">0</span></button>
+        <button class="nav-item" type="button" data-view="pinned"><span class="nav-icon pin-symbol">⌖</span><span>Pinned</span><span id="pinned-count" class="nav-count">0</span></button>
+        <button class="nav-item" type="button" data-view="archive"><span class="nav-icon">▱</span><span>Archive</span><span id="archive-count" class="nav-count">0</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sync-card"><span class="sync-dot"></span><span><strong>Everything in sync</strong><small>Available on all your devices</small></span></div>
+        <div class="profile-row"><span class="avatar" id="avatar">Q</span><span class="profile-name"><strong id="account-name">Your space</strong><small>Personal workspace</small></span><button id="sign-out" class="icon-button sign-out" type="button" title="Sign out" aria-label="Sign out">↗</button></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>My space</span><span class="crumb-slash">/</span><strong id="view-label">All notes</strong></div>
+        <div class="topbar-actions">
+          <label class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Find a note..." aria-label="Search notes"><kbd>⌘ K</kbd></label>
+          <button id="new-note-top" class="button button-primary top-create" type="button"><span>+</span> New note</button>
+          <button class="icon-button theme-toggle workspace-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">☾</button>
+          <button id="mobile-sign-out" class="icon-button mobile-sign-out" type="button" aria-label="Sign out" title="Sign out">↗</button>
+        </div>
+      </header>
+      <section class="page-content">
+        <div class="page-intro">
+          <div><p class="eyebrow" id="date-label">A FRESH PAGE</p><h1 id="page-title">Your thoughts,<br><em>at a glance.</em></h1><p id="page-subtitle" class="page-subtitle">A little place for everything on your mind.</p></div>
+          <div class="intro-decoration" aria-hidden="true"><span>✳</span><small>collect<br>your thoughts</small></div>
+        </div>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        <div id="notes-grid" class="notes-grid" aria-live="polite"></div>
+        <div id="empty-state" class="empty-state" hidden>
+          <div class="empty-illustration" aria-hidden="true"><span class="empty-spark">✳</span><div class="empty-paper">✎</div></div>
+          <h2 id="empty-title">A fresh page, just for you.</h2><p id="empty-copy">Start with a thought, a tiny plan, or anything you want to remember.</p>
+          <button id="empty-create" class="button button-primary" type="button">Write your first note <span>→</span></button>
+        </div>
+        <footer class="page-footer"><span>Made for all the little things.</span><span><i></i> <b id="footer-count">0 notes</b> in your space</span></footer>
+      </section>
+    </main>
+  </div>
+
+  <div id="editor-backdrop" class="editor-backdrop" hidden>
+    <section class="note-editor" role="dialog" aria-modal="true" aria-labelledby="editor-heading">
+      <div class="editor-top"><span class="editor-label"><span class="editor-dot"></span> QUICK NOTE</span><div class="editor-top-actions"><span id="save-state" class="save-state">Saved</span><button id="close-editor" class="icon-button close-editor" type="button" aria-label="Close note">×</button></div></div>
+      <input id="editor-title" class="editor-title" maxlength="120" placeholder="Give this note a title..." aria-label="Note title">
+      <textarea id="editor-content" class="editor-content" maxlength="20000" placeholder="Let your thoughts wander..."></textarea>
+      <div class="editor-bottom">
+        <div class="color-picker" role="group" aria-label="Note color">
+          <button type="button" class="color-choice color-yellow selected" data-color="yellow" aria-label="Butter yellow"></button>
+          <button type="button" class="color-choice color-pink" data-color="pink" aria-label="Soft pink"></button>
+          <button type="button" class="color-choice color-blue" data-color="blue" aria-label="Sky blue"></button>
+          <button type="button" class="color-choice color-green" data-color="green" aria-label="Mint green"></button>
+          <button type="button" class="color-choice color-lavender" data-color="lavender" aria-label="Lavender"></button>
+        </div>
+        <div class="editor-tools"><button id="editor-pin" class="tool-button" type="button" title="Pin note"><span>⌖</span> Pin</button><button id="editor-archive" class="tool-button" type="button" title="Archive note"><span>▱</span> Archive</button><button id="editor-delete" class="tool-button delete-tool" type="button" title="Delete note"><span>⌫</span></button></div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

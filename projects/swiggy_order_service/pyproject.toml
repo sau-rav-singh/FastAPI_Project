@@ -1,0 +1,21 @@
+[project]
+name = "swiggy-order-service"
+version = "0.1.0"
+description = "Swiggy order service FastAPI application"
+requires-python = ">=3.15"
+dependencies = [
+    "fastapi-service-core",
+    "fastapi-swagger-ui-theme>=0.1.0",
+    "fastapi[standard]>=0.170.2",
+    "pytest>=9.2.0",
+]
+
+[project.scripts]
+swiggy-order-service = "swiggy_order_service.server:main"
+
+[tool.uv.sources]
+fastapi-service-core = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
