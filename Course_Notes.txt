@@ -1,0 +1,499 @@
+FastAPI Course Introduction
+
+Core Concept
+This course teaches production-grade FastAPI development by focusing on framework internals, performance optimization, and avoiding common sloppy coding practices. The goal is to write fast, scalable backend code that can serve real-world applications including AI and data science workloads.
+
+Course Structure and Expectations
+
+- Long videos are non-negotiable: in-depth technical topics require extended discussion and code examples
+- Informal teaching style: developer-to-developer conversation rather than polished presentations
+- Blackboard diagrams (Excalibraw, TL Draw, Eraser) for visualizing architecture and flow
+- Note-taking recommended: pen and paper is ideal for retention
+
+Prerequisites
+
+- Python knowledge: data types (dict, numbers, strings), loops, functions, decorators, async
+- Virtual environments: UV (instructor's choice), VENV, or equivalent for project portability
+- Code editor: VS Code, Cursor, Vim, Helix, Z, or any editor with syntax highlighting
+
+Why Learn Web Frameworks
+
+Python alone is insufficient for production applications. Data science and ML models need:
+- User interfaces and backends
+- Data processing from web requests
+- Database storage for user information
+- Authentication mechanisms (registration, login)
+- Data persistence (chats, RAG applications, user sessions)
+
+Framework Comparison
+
+- Flask: popular but less opinionated
+- Django: feature-rich with admin interface, ORM, and conventions (bloatware for pure backend)
+- FastAPI: freedom-centric, pure backend, highly performant, AI-compatible
+
+Why FastAPI
+
+- Pure backend framework consumed by any frontend (mobile, React, Vue, Angular)
+- Excellent for AI and data science workloads
+- Handles scale effectively
+- Comparable power to Express (Node.js), Spring Boot (Java), Ruby on Rails, PHP
+- Fully featured with documentation and ecosystem
+- Favorite for data science students
+
+Course Goals
+
+- Master FastAPI internals and under-the-hood behavior
+- Understand why code is or is not performant
+- Write production-grade, scalable backend code
+- Learn API design best practices
+- Cover database integration (MySQL, Postgres, MongoDB, Pinecone)
+- Eliminate bad practices seen in other courses and YouTube tutorials
+
+What is a Backend
+
+Core Concept
+A backend is a server (computer always running on cloud like AWS, Google Cloud) that processes data, stores/retrieves information from databases, and responds to client requests from web or mobile applications. Its single job is data processing.
+
+Architecture Flow
+
+Client (Web/Mobile) -> Request -> Server (Backend) -> Processing -> Database
+Server -> Response -> Client
+
+Server Responsibilities
+
+- Process incoming data requests
+- Communicate with other services (AI servers, microservices)
+- Interact with databases (read, write, update, delete)
+- Return responses with status codes and data
+
+HTTP Request Types
+
+- GET: Retrieve information from server
+- POST: Add new data to database
+- PUT: Replace entire resource (full update)
+- PATCH: Partial update of resource
+- DELETE: Remove resource from database
+
+HTTP Status Codes
+
+- 200: Success response
+- 404: Page not found (client error)
+- 500: Server error (internal server issue)
+
+Endpoints
+
+Specific URLs where server functionality is exposed, such as:
+- /register: Account creation
+- /login: User authentication
+- Each endpoint requires specific request type and data
+
+Web Request Clients
+
+Since backend developers work without frontend, these tools simulate client requests:
+- Postman (popular but bloated)
+- Insomnia
+- Requestly
+- Web Request Kit (Rust-based, fast, no login)
+- Curl (command-line option)
+
+All clients work identically: send GET/POST/PATCH/PUT/DELETE requests with data to endpoints.
+
+FastAPI Role
+
+FastAPI is the software running on the server that:
+- Serves all endpoints
+- Detects where data should be sent
+- Processes requests based on endpoint and request type
+- Responds to clients
+
+Database Support
+
+FastAPI has extensive ORM support for easy migration between databases:
+- SQL: SQLite, Postgres, MySQL, Cassandra
+- NoSQL: MongoDB
+- Minimal code changes when switching databases
+
+What is FastAPI
+
+Core Concept
+FastAPI is a modern, high-performance web framework for Python, on par with Node.js and Go in performance. It is a thin opinionated layer built on top of Starlette and Pydantic, providing automatic documentation and built-in validation for 3x developer productivity improvement.
+
+Performance Comparison: Flask vs FastAPI
+
+Flask limitations:
+- Synchronous (one job at a time)
+- No built-in validation
+- No built-in documentation
+
+FastAPI advantages:
+- Asynchronous (handles multiple tasks concurrently)
+- Built-in validation
+- Auto-generated documentation (Swagger, Redoc)
+
+Example: Swiggy processing 2 million orders/day - FastAPI provides 3x performance jump through async operations, validation, and documentation.
+
+FastAPI Architecture Components
+
+Starlette (The Engine):
+- Lightweight ASGI framework for async web services
+- Handles routing, middleware, websockets
+- Supports background tasks, startup/shutdown events
+- Compatible with async I/O
+- Website: starlette.dev
+
+Pydantic (System Safety):
+- Industry-standard data validation library
+- Validates data types, formats, completeness
+- Ensures email format, required fields, data integrity
+
+FastAPI (The Layer):
+- Opinionated framework on top of Starlette + Pydantic
+- Auto-generates OpenAPI documentation
+- Enforces best practices through opinionation
+
+WSGI vs ASGI
+
+WSGI (Web Server Gateway Interface):
+- Synchronous protocol
+- One request per worker
+- Used in Flask and Django
+- Each waiting request blocks a worker process
+- To handle 1000 concurrent requests: need 1000 workers (high RAM/CPU)
+- Analogy: One delivery partner per order
+
+ASGI (Asynchronous Server Gateway Interface):
+- Asynchronous protocol
+- Many requests per worker
+- Used in FastAPI, Starlette, Django Channels
+- Worker handles other tasks while waiting for DB/API
+- To handle 1000 concurrent requests: only handful of workers needed
+- Analogy: One delivery partner handles multiple orders intelligently
+
+Key Insight
+Understanding Starlette, Pydantic, WSGI, and ASGI is essential to mastering FastAPI and Python web development. These components are the foundation of performance differences between frameworks.
+
+Setting Up First FastAPI Application
+
+Installation
+
+Virtual Environment Setup:
+- Python -m venv venv (creates venv folder)
+- Activate: source venv/bin/activate (Mac) or venv\Scripts\activate (Windows)
+- In VS Code: Command Shift P -> Python: Select Interpreter -> Choose virtual environment
+
+FastAPI Installation:
+- pip install "fastapi[standard]" (recommended for production)
+- Includes Pydantic, Starlette, Uvicorn, HTTP protocols, email validation, DNS
+- Avoid pip install fastapi (minimal, lacks production dependencies)
+
+Uvicorn
+- ASGI web server implementation for Python
+- Takes FastAPI code and runs it as web server
+- Included in fastapi[standard] package
+- Alternative: pip install uvicorn
+
+Basic Application Structure
+
+from fastapi import FastAPI
+import uvicorn
+
+app = FastAPI()
+
+@app.get("/")
+def read_root():
+    return {"message": "Welcome to Swiggy", "status": "healthy"}
+
+Running the Application
+
+Command Line:
+- uvicorn main:app --reload --host 127.0.0.1 --port 8000
+- reload: auto-reloads on file changes
+- Can change port, host, add workers for production
+
+Programmatic:
+if __name__ == "__main__":
+    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
+
+FastAPI App Configuration
+
+app = FastAPI(
+    title="Swiggy Order Service",
+    description="Internal API for managing orders. Handles creation and tracking of delivery systems.",
+    version="1.2.1",
+    docs_url="/docs",
+    redoc_url="/redoc",
+    openapi_url="/openapi.json"
+)
+
+Additional options: terms_of_service, contact_info, license_info
+
+Creating Routes
+
+@app.get("/")
+def read_root():
+    """Root endpoint - performs a simple health check."""
+    return {"message": "Welcome to Swiggy order service", "status": "healthy"}
+
+@app.get("/about")
+def about():
+    """Returns API metadata."""
+    return {
+        "service": "order service",
+        "team": "backend platform",
+        "region": "AP South 1",
+        "version": "1.2.2"
+    }
+
+Key Features
+
+- Decorators define HTTP method and path: @app.get(), @app.post()
+- Docstrings provide documentation for endpoints
+- FastAPI automatically converts Python dictionaries to JSON
+- Hot reload with --reload flag for development
+- Multiple routes easily added with decorators
+
+Additional Route Examples
+
+@app.get("/orders")
+def list_orders():
+    """List recent orders."""
+    return {
+        "orders": [
+            {"id": 1, "item": "Butter Chicken", "status": "delivered"},
+            {"id": 2, "item": "Masala Dosa", "status": "preparing"},
+            {"id": 3, "item": "Paneer Tikka", "status": "delivered"}
+        ]
+    }
+
+@app.get("/order/status")
+def get_order_status():
+    """Get order status - admin stats."""
+    return {
+        "total_today": 340_233,
+        "top_city": "Bengaluru"
+    }
+
+FastAPI Request Lifecycle
+
+Request Flow (Client to Server):
+
+1. Client sends HTTP request (GET, POST, etc.)
+2. Uvicorn (ASGI server) receives request as raw bytes
+3. Starlette performs route matching - determines which function to run based on URL
+4. Middleware (optional) - CORS, authentication, logging
+5. Dependency injection resolves - database sessions, auth tokens
+6. Pydantic validates request data - checks data types, formats, completeness
+7. Your function executes - business logic, database operations
+
+Response Flow (Server to Client):
+
+8. Pydantic validates/serializes response - ensures correct format
+9. Response middleware (optional) - security checks, transformations
+10. Uvicorn sends HTTP response back to client
+
+Developer Control vs Automatic
+
+Automatic (FastAPI handles):
+- Uvicorn server
+- Starlette routing
+- Pydantic validation (default)
+
+Developer controls:
+- Middleware (request and response)
+- Dependency injection
+- Pydantic validation (custom)
+- Business logic functions
+
+Key Insight
+What appears simple from the outside involves multiple phases: Uvicorn receives raw bytes, Starlette matches routes, middleware processes, dependencies resolve, Pydantic validates, function executes, then the reverse for response. Understanding this lifecycle is essential for debugging and optimization.
+
+Auto-Generated Documentation
+
+FastAPI automatically generates two types of documentation based on OpenAPI standard:
+
+Swagger Documentation (/docs):
+- Interactive UI with Try It Out feature
+- Shows all endpoints with HTTP methods
+- Displays request/response schemas
+- Provides curl command for each request
+- Can download responses
+- Shows response headers
+
+ReDoc Documentation (/redoc):
+- Alternative documentation format
+- Single-page view with all endpoints
+- Search functionality
+- Cleaner, more modern UI
+- Same information as Swagger, different presentation
+
+Configuration controls:
+- Title, description, version appear in docs
+- docs_url and redoc_url can be customized
+- openapi_url defines JSON schema location
+
+Request Object Inspection
+
+Access request information by adding Request parameter to endpoint function:
+
+from fastapi import Request
+
+@app.get("/debug/request_info")
+async def request_info(request: Request):
+    """Inspect the raw request object"""
+    return {
+        "method": request.method,
+        "url": str(request.url),
+        "headers": dict(request.headers),
+        "path_params": request.path_params,
+        "query_params": dict(request.query_params)
+    }
+
+Request Attributes:
+
+- method: HTTP method (GET, POST, etc.)
+- url: Full request URL
+- headers: Dictionary of request headers (user agent, host, connection, etc.)
+- path_params: Parameters in the URL path
+- query_params: Parameters after question mark in URL
+
+Path Parameters vs Query Parameters:
+
+Path params: /orders/123 (123 is path parameter)
+Query params: /orders?name=Hitesh&course=FastAPI (name and course are query parameters)
+
+Testing with Web Request Clients
+
+Postman:
+- Industry standard tool
+- Create HTTP requests
+- Modify headers, auth, params
+- Free tier available
+- Can be bloated, requires account
+
+Web Request Kit:
+- Rust-based, fast, lightweight
+- No login required
+- Tree view or raw view of data
+- Search functionality
+- Cross-platform
+
+Other options: Requestly, Hopscotch, Bruno, Insomnia
+
+All tools serve the same purpose: send requests to backend and inspect responses.
+
+Customizing Documentation
+
+Add metadata to route decorators for better documentation:
+
+@app.get("/orders/active",
+    summary="Get active orders",
+    description="Returns all orders that are currently in the system being prepared or are out for delivery.",
+    tags=["orders"],
+    response_description="A list of active order objects",
+    deprecated=False
+)
+def get_active_orders():
+    """Get active orders endpoint."""
+    return {
+        "active_orders": [
+            {"id": 1, "item": "Masala Dosa", "status": "out for delivery"}
+        ]
+    }
+
+Documentation Parameters:
+
+- summary: Short description of endpoint
+- description: Detailed multi-line description
+- tags: Array to group endpoints into categories (creates new category if not exists)
+- response_description: Description of response data
+- deprecated: Mark endpoint as deprecated
+
+Tags group related endpoints together in Swagger UI. Be careful with typos in tag names as they create separate categories.
+
+Async vs Sync Functions
+
+Two function types in FastAPI:
+
+async def (Asynchronous):
+- Use when calling asynchronous libraries
+- Requires await keyword within function
+- Examples: HTTPX, AIOHTTP, async database drivers (Redis, async Postgres)
+- I/O operations like file reading should use async
+- Runs on main event loop
+
+def (Synchronous):
+- Use when calling synchronous libraries
+- Examples: requests library, PyMongo
+- CPU-bound tasks should use def
+- Runs on thread pool (FastAPI handles automatically)
+- Main thread not busy, allows side loading
+
+Performance Impact:
+
+- async def runs on main event loop
+- def runs on thread pool
+- Using async def with synchronous code blocks entire event loop
+- Blocking event loop causes terrible performance
+- Single slow synchronous operation can stall entire application
+
+Critical Rule:
+Never use async def with synchronous code inside it. This blocks the entire event loop and kills FastAPI performance.
+
+If unsure whether to use async or def, use def. This is the safer default and a well-known principle in the FastAPI community.
+
+Testing Endpoints Without Frontend
+
+Backend developers lack frontend interfaces (buttons, forms) for testing. Web request clients simulate frontend behavior:
+
+- Postman: Industry standard, can be bloated, requires account
+- Web Request Kit: Rust-based, fast, lightweight, no login required
+- Other options: Requestly, Hopscotch, Bruno, Insomnia
+
+Workflow: Copy endpoint URL, select HTTP method, click send, view response body and headers.
+
+HTTP Methods (Verbs)
+
+GET:
+- Read a resource
+- Idempotent: Same request always returns same response unless data changes
+- Can be made directly from browser URL bar
+
+POST:
+- Create a new resource
+- Cannot be made from browser URL bar, requires frontend
+
+PUT:
+- Replace entire resource completely
+- Send ID and full data, previous data discarded
+- Idempotent: Multiple requests should result in only one update
+
+PATCH:
+- Partial update of resource
+- Update only selected fields, rest remain unchanged
+- Efficient, saves network bandwidth
+
+DELETE:
+- Remove a resource
+- Idempotent: Multiple delete requests should delete only once
+
+HEAD:
+- Same as GET but returns only headers, no body
+- Used when only header information is needed
+
+OPTIONS:
+- Preflight or capability check
+- Simulates browser behavior for CORS
+- Returns allowed methods and CORS headers
+
+Most commonly used: GET, POST, PUT, PATCH, DELETE. HEAD and OPTIONS are rarely used.
+
+HTTP Status Codes
+
+100-199: Informational responses
+200-299: Success responses (200, 201, 205, etc.)
+300-399: Redirect responses
+400-499: Client error responses
+500-599: Server error responses
+
+Standards vary by organization. Successful operations should use 200-299 range. Sending 200 for errors is bad practice. FastAPI has built-in handling for status codes.
+
