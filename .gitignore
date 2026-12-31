@@ -10,3 +10,11 @@ wheels/
 .venv
 .idea
 /logs/
+node_modules/
+projects/amazon/frontend/node_modules/
+projects/task_crud/data/*.sqlite3
+
+# Local environment files; retain safe templates.
+.env
+.env.*
+!.env.example

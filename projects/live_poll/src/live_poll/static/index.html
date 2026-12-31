@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OJAS Live Poll</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main>
+    <div class="card">
+      <h1>OJAS Live Poll</h1>
+      <p class="muted">Create a poll for the audience.</p>
+      <form id="create-form">
+        <label for="title">Question</label>
+        <input id="title" maxlength="160" required placeholder="What should happen next?">
+        <label>Options</label>
+        <div id="options">
+          <div class="option-row"><input name="option" required maxlength="80" placeholder="Option 1"></div>
+          <div class="option-row"><input name="option" required maxlength="80" placeholder="Option 2"></div>
+        </div>
+        <div class="actions">
+          <button type="button" id="add-option" class="secondary">Add option</button>
+          <button type="submit">Create poll</button>
+        </div>
+      </form>
+      <div id="created" hidden>
+        <h2>Poll created</h2>
+        <div class="actions">
+          <a id="vote-link" class="button" target="_blank">Open voting view</a>
+          <a id="results-link" class="button secondary" target="_blank">Open big screen</a>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

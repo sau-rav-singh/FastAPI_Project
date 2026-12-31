@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <title>To Do · My tasks</title>
+  <script>document.documentElement.dataset.theme = localStorage.getItem("task-crud-theme") || "dark";</script>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">To Do<span>.</span></a>
+    <div class="top-actions">
+      <button id="theme-toggle" class="button button-quiet theme-toggle" type="button" aria-pressed="false">Dark mode</button>
+      <div id="account" class="account" hidden>
+        <span id="account-name"></span>
+        <button id="logout" class="button button-quiet" type="button">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="login-view" class="login-layout">
+      <div class="intro">
+        <p class="eyebrow">YOUR PERSONAL TASK SPACE</p>
+        <h1>Make room<br><span>for what matters.</span></h1>
+        <p class="intro-copy">A calm place for today's priorities, important work, and everything you plan to do.</p>
+      </div>
+      <form id="login-form" class="panel login-panel">
+        <p class="eyebrow">WELCOME BACK</p>
+        <h2 id="login-title">Sign in</h2>
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required>
+        <button id="auth-submit" class="button button-primary full-width" type="submit">Sign in</button>
+        <p id="login-error" class="message error" role="alert"></p>
+        <p id="login-hint" class="hint">Sign in with your Task CRUD account.</p>
+        <button id="auth-switch" class="button button-quiet full-width" type="button">Create account</button>
+      </form>
+    </section>
+
+    <section id="workspace" hidden>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">A LITTLE PROGRESS, EVERY DAY</p>
+          <h1 id="page-title">My tasks</h1>
+          <p class="subheading">Your lists, your pace.</p>
+        </div>
+        <span id="role-badge" class="role-badge"></span>
+      </div>
+
+      <div class="todo-layout">
+        <aside class="panel sidebar">
+          <p class="eyebrow">SMART LISTS</p>
+          <nav id="smart-views" class="side-nav" aria-label="Smart task views">
+            <button type="button" data-view="my_day">☀ <span>My Day</span></button>
+            <button type="button" data-view="important">☆ <span>Important</span></button>
+            <button type="button" data-view="planned">▦ <span>Planned</span></button>
+            <button type="button" data-view="all" class="selected">▤ <span>All tasks</span></button>
+            <button type="button" data-view="completed">✓ <span>Completed</span></button>
+          </nav>
+          <div class="list-heading">
+            <p class="eyebrow">MY LISTS</p>
+            <button id="new-list-toggle" class="icon-button" type="button" aria-label="Create a list">+</button>
+          </div>
+          <form id="new-list-form" class="new-list-form" hidden>
+            <label class="sr-only" for="new-list-name">New list name</label>
+            <input id="new-list-name" maxlength="100" placeholder="List name" required>
+            <button class="button button-primary" type="submit">Add</button>
+          </form>
+          <nav id="user-lists" class="side-nav user-lists" aria-label="Your lists"></nav>
+        </aside>
+
+        <div class="todo-content">
+          <div class="toolbar panel todo-toolbar">
+            <div>
+              <h2 id="list-title">All tasks</h2>
+              <p id="task-count" class="muted">Loading...</p>
+            </div>
+            <div class="todo-toolbar-actions">
+              <button id="new-task-button" class="button button-primary" type="button">+ New task</button>
+              <div class="filters">
+                <label class="sr-only" for="status-filter">Filter by status</label>
+                <select id="status-filter">
+                  <option value="">All statuses</option>
+                  <option value="todo">To do</option>
+                  <option value="in_progress">In progress</option>
+                  <option value="done">Done</option>
+                </select>
+                <label class="sr-only" for="page-size">Tasks per page</label>
+                <select id="page-size">
+                  <option value="5">5 / page</option>
+                  <option value="10" selected>10 / page</option>
+                  <option value="20">20 / page</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <p id="app-message" class="message" role="status"></p>
+
+          <div class="layout todo-task-layout">
+            <section class="panel task-panel">
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Task</th><th>Status</th><th class="actions-heading">Actions</th></tr></thead>
+                  <tbody id="task-rows"></tbody>
+                </table>
+              </div>
+              <div class="pagination">
+                <span id="page-info" class="muted"></span>
+                <div class="pagination-actions">
+                  <button id="previous-page" class="button button-quiet" type="button">Previous</button>
+                  <button id="next-page" class="button button-quiet" type="button">Next</button>
+                </div>
+              </div>
+            </section>
+
+            <form id="task-form" class="panel editor-panel">
+              <p class="eyebrow" id="form-eyebrow">NEW TASK</p>
+              <h2 id="form-title">Add a task</h2>
+              <label for="task-title">Task</label>
+              <input id="task-title" maxlength="160" required placeholder="What do you need to do?">
+              <label for="task-description">Notes <span class="optional">Optional</span></label>
+              <textarea id="task-description" maxlength="2000" rows="3" placeholder="Add details..."></textarea>
+              <label for="task-list">List</label>
+              <select id="task-list"></select>
+              <label for="task-status">Status</label>
+              <select id="task-status">
+                <option value="todo">To do</option>
+                <option value="in_progress">In progress</option>
+                <option value="done">Completed</option>
+              </select>
+              <label for="task-due-date">Due date <span class="optional">Optional</span></label>
+              <input id="task-due-date" type="date">
+              <label class="check-label"><input id="task-important" type="checkbox"> Mark as important</label>
+              <label class="check-label"><input id="task-my-day" type="checkbox"> Add to My Day</label>
+              <div class="form-actions">
+                <button id="save-task" class="button button-primary" type="submit">Add task</button>
+                <button id="cancel-edit" class="button button-quiet" type="button" hidden>Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
