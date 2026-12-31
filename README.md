@@ -47,6 +47,35 @@ projects/
       models.py
       exceptions.py
       server.py
+  live_poll/
+    pyproject.toml
+    src/live_poll/
+      app.py
+      routes.py
+      database.py
+      models.py
+      ws_manager.py
+      static/
+  task_crud/
+    pyproject.toml
+    src/task_crud/
+      app.py
+      routes.py
+      auth.py
+      models.py
+      store.py
+      static/
+    frontend/                       # React/Vite source; production output in static/react/
+  quick_notes/
+    pyproject.toml
+    src/quick_notes/
+      app.py
+      routes.py
+      database.py
+      auth.py
+      models.py
+      store.py
+      static/                       # Responsive notes UI
 scripts/
   create_service.py                # Generates a service from the skeleton
 logs/                             # Ignored by Git; shared log directory
@@ -85,6 +114,31 @@ Run Pincode Lookup Service:
 uv run --project projects\pincode_lookup pincode-lookup
 ```
 
+Run Live Poll:
+
+```powershell
+uv run --project projects\live_poll live-poll
+```
+
+Run To Do Task Manager:
+
+```powershell
+uv run --project projects\task_crud task-crud
+```
+
+Run Quick Notes:
+
+```powershell
+uv run --project projects\quick_notes quick-notes
+```
+
+Run Amazon:
+
+```powershell
+uv run --project projects\amazon amazon-admin
+uv run --project projects\amazon amazon
+```
+
 Swiggy defaults to `127.0.0.1:8000`. Chai Point and Pincode Lookup default to
 `127.0.0.1:8000`; set `PORT` to a different value when running multiple
 services at once. An IDE run configuration can target the service's
@@ -92,6 +146,25 @@ services at once. An IDE run configuration can target the service's
 learning-time development.
 
 ## Services
+
+For production deployment of only Task CRUD and Quick Notes on a small Oracle
+Cloud VM, follow [DEPLOYMENT.md](DEPLOYMENT.md). It covers secrets, Atlas,
+HTTPS, service startup, and updates.
+
+### Quick Notes
+Responsive, account-based notes app with MongoDB-persisted notes for access
+across devices. Uses its own `.env` configuration and separate collections;
+copy Live Poll's Mongo settings there to use the same database. Includes
+search, color-coded notes, pinning, archiving, autosave, and an adaptive
+desktop/mobile interface. Its README documents the future PostgreSQL migration path.
+
+### Amazon
+Full-stack e-commerce app with a customer storefront, account registration and
+JWT authentication, admin-only product management, searchable and paginated
+catalog, per-customer carts and order history, and Stripe Checkout with
+signature-verified webhooks and inventory reservations. See
+[projects/amazon/README.md](projects/amazon/README.md) for setup, environment
+configuration, and Stripe test-mode instructions.
 
 ### Swiggy Order Service
 Demo service with order management endpoints:

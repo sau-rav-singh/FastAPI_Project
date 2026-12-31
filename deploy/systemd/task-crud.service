@@ -1,0 +1,18 @@
+[Unit]
+Description=Task CRUD FastAPI service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/fastapi-project
+Environment=HOST=127.0.0.1
+Environment=PORT=8000
+Environment=RELOAD=false
+ExecStart=/home/ubuntu/.local/bin/uv run --no-sync --project /opt/fastapi-project/projects/task_crud task-crud
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

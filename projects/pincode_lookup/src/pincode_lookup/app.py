@@ -1,13 +1,13 @@
 from fastapi_service_core import create_app
 from fastapi_swagger_ui_theme import setup_swagger_ui_theme
 
-from pincode_lookup.routes import router
 from pincode_lookup.exceptions import (
     InvalidPinCodeError,
     PinCodeNotFoundError,
     invalid_pincode_handler,
     pincode_not_found_handler,
 )
+from pincode_lookup.routes import router
 
 app = create_app(
     service_name="pincode-lookup",
