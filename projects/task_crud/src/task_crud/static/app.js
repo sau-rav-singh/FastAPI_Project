@@ -12,6 +12,11 @@ const state = {
   editingId: null
 };
 
+const API_BASE = window.location.pathname === "/tasks"
+  || window.location.pathname.startsWith("/tasks/")
+  ? "/tasks"
+  : "";
+
 const byId = (id) => document.getElementById(id);
 const VIEW_TITLES = {
   all: "All tasks",
@@ -25,7 +30,7 @@ async function request(path, options = {}) {
   const headers = new Headers(options.headers || {});
   if (state.token) headers.set("Authorization", `Bearer ${state.token}`);
   if (options.body) headers.set("Content-Type", "application/json");
-  const response = await fetch(path, {...options, headers});
+  const response = await fetch(`${API_BASE}${path}`, {...options, headers});
 
   if (response.status === 401 && state.token) {
     signOut();
