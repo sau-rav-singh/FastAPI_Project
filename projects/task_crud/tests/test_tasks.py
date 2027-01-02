@@ -87,8 +87,12 @@ def test_web_ui_and_static_assets_are_served(client: TestClient):
     assert "To Do" in homepage.text
     assert 'name="viewport"' in homepage.text
     assert 'localStorage.getItem("task-crud-theme") || "dark"' in homepage.text
+    assert 'href="./"' in homepage.text
     assert script.status_code == 200
     assert "loadTasks" in script.text
+    assert 'window.location.pathname === "/tasks"' in script.text
+    assert 'window.location.pathname.startsWith("/tasks/")' in script.text
+    assert 'fetch(`${API_BASE}${path}`' in script.text
     assert favicon.status_code == 200
     assert "<svg" in favicon.text
 
