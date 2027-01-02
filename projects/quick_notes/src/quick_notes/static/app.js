@@ -3,7 +3,7 @@ const state = {
   token: localStorage.getItem("quick-notes-token"),
   username: localStorage.getItem("quick-notes-username") || "",
   theme: localStorage.getItem("quick-notes-theme-v2") === "light" ? "light" : "dark",
-  authMode: "register",
+  authMode: "login",
   view: "notes",
   notes: [],
   archivedCount: 0,
@@ -437,5 +437,5 @@ window.addEventListener("focus", () => {
     loadArchiveCount();
   }
 });
-setAuthMode("register");
+setAuthMode("login");
 if (state.token) showWorkspace();
