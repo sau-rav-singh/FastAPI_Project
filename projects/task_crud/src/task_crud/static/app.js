@@ -1,6 +1,6 @@
 const state = {
-  token: sessionStorage.getItem("task-crud-token"),
-  role: sessionStorage.getItem("task-crud-role"),
+  token: localStorage.getItem("task-crud-token"),
+  role: localStorage.getItem("task-crud-role"),
   authMode: "login",
   view: "all",
   listId: null,
@@ -96,8 +96,8 @@ function signOut() {
   state.listId = null;
   state.lists = [];
   state.page = 1;
-  sessionStorage.removeItem("task-crud-token");
-  sessionStorage.removeItem("task-crud-role");
+  localStorage.removeItem("task-crud-token");
+  localStorage.removeItem("task-crud-role");
   setAuthenticated(false);
   resetEditor();
 }
@@ -476,8 +476,8 @@ byId("login-form").addEventListener("submit", async (event) => {
     });
     state.token = result.access_token;
     state.role = result.role;
-    sessionStorage.setItem("task-crud-token", state.token);
-    sessionStorage.setItem("task-crud-role", state.role);
+    localStorage.setItem("task-crud-token", state.token);
+    localStorage.setItem("task-crud-role", state.role);
     state.page = 1;
     setAuthenticated(true);
     await initializeWorkspace();
