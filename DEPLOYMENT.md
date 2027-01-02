@@ -326,9 +326,55 @@ sudo certbot --nginx -d tasks.YOURDOMAIN -d notes.YOURDOMAIN -d shop.YOURDOMAIN
 Then use `https://tasks.YOURDOMAIN`, `https://notes.YOURDOMAIN`, etc. Keep
 ports `8000`, `8001`, `8002`, and `27017` closed publicly.
 
-## 8. Routine updates and backups
+## 8. Auto-deployment with GitHub Actions (optional)
 
-For each update: test and push from your computer, SSH to the VM, then run:
+To automatically deploy on push to main branch, set up GitHub Actions:
+
+### Required GitHub Secrets
+
+Go to your repository Settings → Secrets and variables → Actions, add:
+
+- `VM_HOST` - Your VM's public IP address
+- `VM_USERNAME` - SSH username (e.g., `ubuntu`)
+- `SSH_PRIVATE_KEY` - Your SSH private key (the one matching the public key you added to the VM)
+- `SSH_PORT` - SSH port (default `22`, optional)
+
+**Important**: The SSH private key must be the same key you used when creating the VM. Do not use your personal SSH key if it has other uses; create a dedicated deploy key instead.
+
+### Setup deploy key on VM (recommended)
+
+On your computer, generate a dedicated SSH key for deployments:
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/fastapi_deploy -C "github-deploy"
+```
+
+Add the public key to the VM's `~/.ssh/authorized_keys`:
+
+```bash
+cat ~/.ssh/fastapi_deploy.pub | ssh ubuntu@VM_PUBLIC_IP "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+```
+
+Copy the private key content (`~/.ssh/fastapi_deploy`) and add it as `SSH_PRIVATE_KEY` in GitHub secrets.
+
+### Workflow behavior
+
+The workflow (`.github/workflows/deploy.yml`) will:
+1. Trigger on push to `main` branch
+2. SSH into your VM
+3. Pull latest changes
+4. Sync dependencies for task-crud and quick-notes
+5. Restart both services
+
+To deploy additional projects, edit the workflow and add them to the `uv sync` and `systemctl restart` commands.
+
+### Manual trigger
+
+You can also trigger deployment manually from GitHub Actions tab using "Run workflow" button.
+
+## 9. Routine updates and backups
+
+For manual updates: test and push from your computer, SSH to the VM, then run:
 
 ```bash
 cd /opt/fastapi-project
