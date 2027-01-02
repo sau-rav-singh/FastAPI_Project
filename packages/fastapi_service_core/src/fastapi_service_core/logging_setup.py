@@ -57,47 +57,95 @@ class DailySizeRotatingFileHandler(logging.Handler):
         self.current_date: str | None = None
         self.segment = 0
         self.stream = None
+        self.entry_count = 0
 
     def _segment_path(self, date: str, segment: int) -> Path:
         suffix = f".{segment}" if segment else ""
         return self.directory / f"{self.service_name}-{date}{suffix}.json"
+
+    @staticmethod
+    def _read_entries(path: Path) -> list[object]:
+        content = path.read_text(encoding="utf-8")
+        try:
+            entries = json.loads(content)
+        except json.JSONDecodeError:
+            decoder = json.JSONDecoder()
+            entries = []
+            offset = 0
+            while offset < len(content):
+                if content[offset].isspace() or content[offset] in ",[]":
+                    offset += 1
+                    continue
+                entry, offset = decoder.raw_decode(content, offset)
+                entries.append(entry)
+        if not isinstance(entries, list):
+            raise ValueError(f"Log file is not a JSON array: {path}")
+        return entries
+
+    def _write_empty_array(self, path: Path) -> None:
+        self.stream = path.open("w+b")
+        self.stream.write(b"[\n]\n")
+        self.stream.flush()
+        self.entry_count = 0
 
     def _open_for_date(self, date: str) -> None:
         segment = 0
         while self._segment_path(date, segment).exists():
             segment += 1
         latest_segment = segment - 1
+        path = self._segment_path(date, segment)
         if latest_segment >= 0:
             latest_path = self._segment_path(date, latest_segment)
             if latest_path.stat().st_size < self.max_bytes:
-                segment = latest_segment
+                try:
+                    entries = self._read_entries(latest_path)
+                except (json.JSONDecodeError, ValueError):
+                    pass
+                else:
+                    path = latest_path
+                    self.segment = latest_segment
+                    self.stream = path.open("w+b")
+                    self.stream.write(
+                        (json.dumps(entries, ensure_ascii=False, indent=2) + "\n")
+                        .encode("utf-8")
+                    )
+                    self.stream.flush()
+                    self.entry_count = len(entries)
 
         self.current_date = date
-        self.segment = segment
-        self.stream = self._segment_path(date, segment).open("a", encoding="utf-8")
-        self.stream.seek(0, os.SEEK_END)
+        if self.stream is None:
+            self.segment = segment
+            self._write_empty_array(path)
 
     def emit(self, record: logging.LogRecord) -> None:
         try:
-            line = f"{self.format(record)}\n\n"
-            line_size = len(line.encode("utf-8"))
+            formatted = self.format(record)
             today = datetime.now(IST).date().isoformat()
             if self.current_date != today or self.stream is None:
                 if self.stream is not None:
                     self.stream.close()
+                    self.stream = None
                 self._open_for_date(today)
 
-            if (
-                    self.stream.tell() > 0
-                    and self.stream.tell() + line_size > self.max_bytes
-            ):
+            self.stream.seek(0, os.SEEK_END)
+            current_size = self.stream.tell()
+            separator = ",\n" if self.entry_count else ""
+            addition = f"{separator}{formatted}\n]\n".encode("utf-8")
+            if self.entry_count and current_size - 2 + len(addition) > self.max_bytes:
                 self.stream.close()
                 self.segment += 1
                 self.stream = self._segment_path(today, self.segment).open(
-                    "a", encoding="utf-8",
+                    "w+b",
                 )
+                self.stream.write(b"[\n]\n")
+                self.entry_count = 0
+                current_size = self.stream.tell()
+                addition = f"{formatted}\n]\n".encode("utf-8")
 
-            self.stream.write(line)
+            self.stream.seek(current_size - 2)
+            self.stream.truncate()
+            self.stream.write(addition)
+            self.entry_count += 1
             self.flush()
         except Exception:  # noqa: BLE001
             self.handleError(record)
